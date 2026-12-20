@@ -1505,7 +1505,8 @@
         // Tốc độ tăng %/giây: đều đến 20%, tăng dần 20→60%, từ 60% trở đi tăng nhanh hơn
         const speedAt = (p) => p < 20 ? 4 : p < 60 ? 4 + (p - 20) * 0.2 : 12 + (p - 60) * 0.55;
         // Thời gian 1 lần nâng tạ (giây), cũng nhanh dần theo cùng mốc
-        const periodAt = (p) => p < 20 ? 1.8 : p < 60 ? 1.8 - (p - 20) * 0.0175 : 1.1 - (p - 60) * 0.0165;
+        // Thời gian 1 lần nâng tạ (giây): nhanh dần đều ngay từ 10%
+        const periodAt = (p) => 1.8 - (p - MIN) * (1.8 - 0.45) / (MAX - MIN);
 
         const paint = (v) => {
             const k = (v - MIN) / (MAX - MIN);
@@ -1517,7 +1518,10 @@
             fillEl.style.background = color;
             svg.style.setProperty('--b-fill', `hsl(${hue}, 85%, ${68 - k * 16}%)`);
             svg.style.setProperty('--b-stroke', `hsl(${hue}, 75%, ${48 - k * 12}%)`);
-            svg.style.setProperty('--b-groove', `hsl(${hue + 8}, 95%, ${84 - k * 14}%)`);
+            // nếp nhăn sáng dần cùng lúc với từng nhóm tia sáng
+            const glow = RAY_AT.filter(a => v >= a).length / RAY_AT.length;
+            svg.style.setProperty('--b-groove', `hsl(${hue + 8}, ${95 - glow * 35}%, ${84 - k * 14 + glow * (16 + k * 14)}%)`);
+            svg.style.setProperty('--b-groove-glow', glow ? `drop-shadow(0 0 ${1 + glow * 3}px rgba(186, 230, 253, ${0.5 + glow * 0.5}))` : 'none');
             svg.style.setProperty('--b-limb', `hsl(${hue}, 70%, ${58 - k * 14}%)`);
             body.style.filter = k > 0.3 ? `drop-shadow(0 0 ${Math.round((k - 0.3) * 18)}px hsla(${hue}, 100%, 55%, 0.85))` : 'none';
             rays.forEach((r, i) => r.classList.toggle('on', v >= RAY_AT[i]));
