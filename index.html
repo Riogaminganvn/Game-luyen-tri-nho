@@ -4,38 +4,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tính Nhanh Luyện Não - Rèn Luyện Trí Nhớ</title>
-    <meta name="description"
-        content="Ứng dụng Tính nhanh luyện nào và kiểm tra trí nhớ cuối tuần. Hỗ trợ bàn phím số, trắc nghiệm và biểu đồ theo dõi tiến độ.">
+    <title>Tính Nhanh - Luyện Trí Nhớ</title>
+    <meta name="description" content="Luyện tính nhẩm nhanh và kiểm tra trí nhớ. Quick mental math and memory training.">
     <meta name="theme-color" content="#0a0e1a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="manifest" href="manifest.json">
-    <!-- Google Fonts -->
+    <!-- Nunito: hỗ trợ đầy đủ tiếng Việt và tiếng Anh -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@600;700;800&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&subset=vietnamese&display=swap" rel="stylesheet">
 
-    <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- Chart.js for Tracking & Progress Line Charts -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- Google Gen AI SDK Importmap -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script type="importmap">
-      {
-        "imports": {
-          "@google/genai": "https://esm.run/@google/genai"
-        }
-      }
+      { "imports": { "@google/genai": "https://esm.run/@google/genai" } }
     </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
     <div class="app-container" id="app-container">
-        <!-- Top Navigation Header -->
         <header class="app-header">
             <div class="brand" id="brand-home-btn">
                 <div class="brand-mascot-mini">
@@ -50,55 +39,43 @@
                         <path d="M43 55Q50 63 57 55" stroke="#1E293B" stroke-width="3" stroke-linecap="round" />
                     </svg>
                 </div>
-                <span class="brand-title">Tính Nhanh!</span>
+                <span class="brand-title" data-i18n="brand">Tính Nhanh!</span>
             </div>
             <div class="header-actions">
-                <button id="sound-toggle-btn" class="icon-btn pastel-btn" title="Bật/Tắt âm thanh" aria-label="Âm thanh">
+                <button id="lang-toggle-btn" class="icon-btn pastel-btn lang-btn" data-i18n-title="langTitle" title="English">
+                    <span id="lang-toggle-label">EN</span>
+                </button>
+                <button id="sound-toggle-btn" class="icon-btn pastel-btn" data-i18n-title="sound" title="Âm thanh">
                     <svg id="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
                     </svg>
-                    <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                        stroke-width="2.2">
+                    <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
                         <line x1="23" y1="9" x2="17" y2="15"></line>
                         <line x1="17" y1="9" x2="23" y2="15"></line>
                     </svg>
                 </button>
-                <button id="stats-header-btn" class="icon-btn pastel-btn" title="Thống kê" aria-label="Thống kê">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
-                    </svg>
-                </button>
-                <button id="settings-header-btn" class="icon-btn pastel-btn" title="Cài đặt" aria-label="Cài đặt">
+                <button id="settings-header-btn" class="icon-btn pastel-btn" data-i18n-title="settings" title="Cài đặt">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <circle cx="12" cy="12" r="3"></circle>
-                        <path
-                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
-                        </path>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                     </svg>
                 </button>
             </div>
         </header>
 
-        <!-- MAIN SCREENS CONTAINER -->
         <main class="main-content">
-            <!-- 1. HOME SCREEN -->
+            <!-- 1. HOME -->
             <section id="home-screen" class="screen active">
-                <!-- Hero Greeting Card with Mascot "Bạn Não Nhỏ" -->
                 <div class="hero-section playful-hero">
                     <div class="hero-text-content">
-                        <span class="hero-badge">🧠 Xin chào bạn nhỏ!</span>
-                        <h1 class="hero-title">Sẵn sàng thử thách bộ nào chưa?</h1>
-                        <p class="hero-subtitle">Luyện tính nhẩm mỗi ngày và xem mình tiến bộ nhé!</p>
+                        <span class="hero-badge" data-i18n="heroBadge">🧠 Xin chào!</span>
+                        <h1 class="hero-title" data-i18n="heroTitle">Sẵn sàng chưa?</h1>
                     </div>
-
                     <div class="mascot-wrapper">
                         <div class="mascot-cloud-bg">☁️</div>
                         <div class="mascot-character mascot-happy" id="hero-mascot">
-                            <!-- SVG Mascot "Bạn Não Nhỏ" -->
                             <svg viewBox="0 0 140 140" fill="none" class="mascot-svg">
                                 <!-- Shadow -->
                                 <ellipse cx="70" cy="128" rx="42" ry="8" fill="#CBD5E1" opacity="0.6" />
@@ -135,247 +112,109 @@
                     </div>
                 </div>
 
-                <!-- Game Mode Selection Cards (2 Large Interactive Cards) -->
                 <div class="game-modes-section">
-                    <h2 class="section-label">🎮 Chọn chế độ chơi</h2>
                     <div class="game-cards-grid">
-                        <!-- Card 1: Tính Nhanh -->
                         <div class="game-mode-card card-math active" id="mode-math-btn" data-mode="math">
-                            <div class="gcard-badge badge-fire">🔥 Thần Tốc</div>
                             <div class="gcard-icon">🧮</div>
                             <div class="gcard-body">
-                                <h3 class="gcard-title">Tính Nhanh</h3>
-                                <p class="gcard-desc">Thử thách phản xạ tính nhẩm với các phép toán siêu vui!</p>
+                                <h3 class="gcard-title" data-i18n="modeMath">Tính Nhanh</h3>
                             </div>
                             <div class="gcard-footer">
-                                <span class="gcard-pill">⭐ 10 câu</span>
-                                <span class="gcard-pill">⚡ Phản xạ</span>
+                                <span class="gcard-pill" id="math-card-pill">+ − × ÷</span>
                             </div>
                         </div>
-
-                        <!-- Card 2: Nhớ Từ Cuối Tuần -->
                         <div class="game-mode-card card-memory" id="mode-memory-btn" data-mode="word-memory">
-                            <div class="gcard-badge badge-star">⭐ Trí Nhớ</div>
                             <div class="gcard-icon">📝</div>
                             <div class="gcard-body">
-                                <h3 class="gcard-title">Nhớ Từ</h3>
-                                <p class="gcard-desc">Cùng ôn lại 20 từ vựng đã học trong tuần nhé!</p>
+                                <h3 class="gcard-title" data-i18n="modeWord">Nhớ Từ</h3>
                             </div>
                             <div class="gcard-footer">
-                                <span class="gcard-pill">⏱️ 2 phút</span>
-                                <span class="gcard-pill">🌈 Cuối tuần</span>
+                                <span class="gcard-pill" data-i18n="wordPill">20 từ · 2'</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Setup Configuration Form (For Math Mode) -->
-                <div class="config-card playful-panel" id="math-config-panel" style="display:none;">
-                    <h2 class="config-heading">⚙️ Tùy Chọn Luyện Tập</h2>
-
-                    <div class="form-group">
-                        <label class="form-label">Phép toán:</label>
-                        <div class="op-grid">
-                            <button type="button" class="op-chip active" data-op="mix">
-                                <span class="op-symbol">🎲</span> Hỗn hợp (+, -, ×)
-                            </button>
-                            <button type="button" class="op-chip" data-op="add" style="display:none;">
-                                <span class="op-symbol">+</span> Phép Cộng
-                            </button>
-                            <button type="button" class="op-chip" data-op="sub" style="display:none;">
-                                <span class="op-symbol">-</span> Phép Trừ
-                            </button>
-                            <button type="button" class="op-chip" data-op="mul" style="display:none;">
-                                <span class="op-symbol">×</span> Phép Nhân
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Question Count Selector -->
-                    <div class="form-group">
-                        <label class="form-label">Số lượng câu hỏi:</label>
-                        <div class="segment-control" id="question-count-segment">
-                            <button type="button" class="segment-btn active" data-count="10">10 câu</button>
-                            <button type="button" class="segment-btn" data-count="20">20 câu</button>
-                            <button type="button" class="segment-btn" data-count="90">90 câu</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Memory Test Info Card (For Memory Mode) -->
-                <div class="config-card playful-panel hidden" id="memory-config-panel">
-                    <h2 class="config-heading">🧠 Kiểm Tra Trí Nhớ Cuối Tuần</h2>
-                    <div class="memory-info-box">
-                        <div class="mib-item">
-                            <span class="mib-icon">📚</span>
-                            <div>
-                                <strong>20 Từ vựng</strong>
-                                <p>Hệ thống tự động chọn 20 từ ngẫu nhiên trong bộ nhớ.</p>
-                            </div>
-                        </div>
-                        <div class="mib-item">
-                            <span class="mib-icon">⏱️</span>
-                            <div>
-                                <strong>2 phút ghi nhớ</strong>
-                                <p>Đọc kỹ danh sách 20 từ trước khi chuyển sang phần tự ghi lại.</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Main High-Energy CTA "BẮT ĐẦU CHƠI" Button -->
                 <div class="home-actions">
                     <button id="start-btn" class="btn btn-cta-main btn-lg bounce-hover">
                         <div class="cta-inner">
                             <span class="cta-icon">🚀</span>
                             <div class="cta-text-group">
-                                <span id="start-btn-text" class="cta-main-text">BẮT ĐẦU CHƠI</span>
-                                <span class="cta-sub-text">Chỉ mất 2 phút!</span>
+                                <span id="start-btn-text" class="cta-main-text" data-i18n="start">BẮT ĐẦU</span>
                             </div>
                         </div>
                     </button>
                 </div>
 
-                <!-- Gamification Progress & Goals ("🌟 Tiến trình hôm nay") -->
-                <div class="gamification-section playful-panel">
-                    <div class="gamification-header">
-                        <h3 class="gami-title">🌟 Tiến trình hôm nay</h3>
-                        <span class="gami-badge">Cấp độ 1</span>
+                <!-- Biểu đồ kết quả (thay cho 2 khung cũ) -->
+                <div class="home-charts playful-panel">
+                    <div class="period-toggle" id="home-period-toggle">
+                        <button type="button" class="period-btn active" data-period="day" data-i18n="periodDay">Ngày</button>
+                        <button type="button" class="period-btn" data-period="week" data-i18n="periodWeek">Tuần</button>
+                        <button type="button" class="period-btn" data-period="month" data-i18n="periodMonth">Tháng</button>
                     </div>
-                    <div class="gami-stats-row">
-                        <div class="gami-card">
-                            <span class="gami-icon">🔥</span>
-                            <div class="gami-info">
-                                <span class="gami-value" id="gami-streak-val">5 câu</span>
-                                <span class="gami-label">Chuỗi đúng</span>
-                            </div>
-                        </div>
-                        <div class="gami-card">
-                            <span class="gami-icon">⭐</span>
-                            <div class="gami-info">
-                                <span class="gami-value" id="gami-xp-val">120 XP</span>
-                                <span class="gami-label">XP hôm nay</span>
-                            </div>
-                        </div>
-                        <div class="gami-card">
-                            <span class="gami-icon">🏆</span>
-                            <div class="gami-info">
-                                <span class="gami-value" id="gami-best-val">10/10</span>
-                                <span class="gami-label">Kỷ lục</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="gami-progress-bar-wrapper">
-                        <div class="gami-pb-header">
-                            <span>Mục tiêu ngày</span>
-                            <span id="gami-pb-text">70% hoàn thành</span>
-                        </div>
-                        <div class="gami-pb-track">
-                            <div class="gami-pb-fill" style="width: 70%;"></div>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Quick Stats Preview Banner ("📈 Hôm nay bạn đã làm được") -->
-                <div class="quick-stats-section playful-panel">
-                    <div class="qs-header-row">
-                        <h3 class="qs-heading">📈 Hôm nay bạn đã làm được</h3>
-                        <button id="view-stats-btn" class="btn-link-stats">
-                            Xem tiến trình ➔
-                        </button>
+                    <div class="chart-card">
+                        <div class="chart-head">
+                            <span class="chart-title">🧮 <span data-i18n="chartMath">Tính nhanh</span></span>
+                            <span class="chart-unit" data-i18n="unitSecPerQ">giây/câu</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="math-chart"></canvas>
+                            <div class="chart-empty hidden" id="math-chart-empty" data-i18n="noData">Chưa có kết quả</div>
+                        </div>
                     </div>
-                    <div class="quick-stats-banner">
-                        <div class="quick-stat-item">
-                            <span class="qs-label">Đã luyện tập</span>
-                            <span class="qs-value" id="qs-total-games">0 phiên</span>
+
+                    <div class="chart-card">
+                        <div class="chart-head">
+                            <span class="chart-title">📝 <span data-i18n="chartWord">Nhớ từ</span></span>
+                            <span class="chart-unit" data-i18n="unitWords">từ đúng / 20</span>
                         </div>
-                        <div class="qs-divider"></div>
-                        <div class="quick-stat-item">
-                            <span class="qs-label">Chính xác TB</span>
-                            <span class="qs-value" id="qs-avg-acc">0%</span>
-                        </div>
-                        <div class="qs-divider"></div>
-                        <div class="quick-stat-item">
-                            <span class="qs-label">Tốc độ TB</span>
-                            <span class="qs-value" id="qs-avg-speed">0s/câu</span>
+                        <div class="chart-box">
+                            <canvas id="word-chart"></canvas>
+                            <div class="chart-empty hidden" id="word-chart-empty" data-i18n="noData">Chưa có kết quả</div>
                         </div>
                     </div>
                 </div>
             </section>
 
-
-            <!-- 2. MATH QUIZ SCREEN -->
+            <!-- 2. MATH QUIZ -->
             <section id="quiz-screen" class="screen">
-                <!-- Top Progress & Timer Bar -->
                 <div class="quiz-top-bar glass-panel">
-                    <button type="button" class="back-nav-btn" data-back="home" title="Quay lại">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                            height="18">
+                    <button type="button" class="back-nav-btn" data-back="home" data-i18n-title="back" title="Quay lại">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
-                        Back
                     </button>
                     <div class="progress-info">
-                        <span class="q-badge" id="quiz-progress-text">Bài toán 1/10</span>
-                        <div class="streak-badge hidden" id="streak-badge">
-                            🔥 <span id="streak-count">0</span>
-                        </div>
+                        <span class="q-badge" id="quiz-progress-text">1/10</span>
+                        <div class="streak-badge hidden" id="streak-badge">🔥 <span id="streak-count">0</span></div>
                     </div>
-                    <div class="total-session-timer" id="timer-container"
-                        style="display:flex; align-items:center; gap:6px; font-weight:700; font-size:1rem; color:#06b6d4; background:rgba(6,182,212,0.1); padding:6px 14px; border-radius:20px; border:1px solid rgba(6,182,212,0.2);">
-                        ⏱️ <span id="quiz-total-time-text">00:00</span>
-                    </div>
+                    <div class="total-session-timer" id="timer-container">⏱️ <span id="quiz-total-time-text">00:00</span></div>
                 </div>
 
-                <!-- Progress Bar Line -->
                 <div class="progress-bar-wrapper">
                     <div class="progress-bar-fill" id="quiz-progress-fill" style="width: 10%;"></div>
                 </div>
 
-                <!-- Central Question Display Card -->
                 <div class="question-card glass-panel" id="question-card">
-                    <div class="op-type-tag" id="op-type-tag">Phép Cộng</div>
+                    <div class="op-type-tag" id="op-type-tag">+</div>
                     <div class="problem-display">
                         <span class="math-expr" id="math-expr">7 + 8 = ?</span>
                     </div>
                     <div class="user-answer-preview" id="user-answer-preview">
-                        <span class="placeholder">Nhập câu trả lời...</span>
+                        <span class="placeholder">?</span>
                     </div>
                 </div>
 
-                <!-- Answer Input Method Tabs -->
                 <div class="answer-tabs-container">
-                    <div class="tabs-header">
-                        <button class="tab-btn active" id="tab-btn-keypad" data-target="tab-keypad">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                                height="18">
-                                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                                <line x1="8" y1="12" x2="8" y2="12.01"></line>
-                                <line x1="12" y1="12" x2="12" y2="12.01"></line>
-                                <line x1="16" y1="12" x2="16" y2="12.01"></line>
-                                <line x1="8" y1="16" x2="8" y2="16.01"></line>
-                                <line x1="12" y1="16" x2="12" y2="16.01"></line>
-                                <line x1="16" y1="16" x2="16" y2="16.01"></line>
-                            </svg>
-                            Bàn phím & Trắc nghiệm
-                        </button>
-                        <button class="tab-btn hidden" id="tab-btn-canvas" data-target="tab-canvas"
-                            style="display:none;">
-                            ✍️ Viết tay
-                        </button>
-                    </div>
-
                     <div class="tabs-body">
-                        <!-- Tab 1: Virtual Keypad & MCQ Option Switcher -->
                         <div id="tab-keypad" class="tab-content active">
-                            <!-- Toggle Sub-mode: Virtual Keypad vs MCQ choices -->
                             <div class="sub-mode-toggle">
-                                <button class="sub-toggle-btn active" id="mode-numpad-btn">Bàn Phím Số</button>
-                                <button class="sub-toggle-btn" id="mode-mcq-btn">Trắc Nghiệm (4 Lựa chọn)</button>
+                                <button class="sub-toggle-btn active" id="mode-numpad-btn">🔢 <span data-i18n="keypad">Bàn phím</span></button>
+                                <button class="sub-toggle-btn" id="mode-mcq-btn">🅰️ <span data-i18n="choices">4 đáp án</span></button>
                             </div>
-
-                            <!-- 1A: Virtual Numpad Grid -->
                             <div id="numpad-view" class="numpad-grid">
                                 <button class="num-btn" data-val="1">1</button>
                                 <button class="num-btn" data-val="2">2</button>
@@ -386,262 +225,176 @@
                                 <button class="num-btn" data-val="7">7</button>
                                 <button class="num-btn" data-val="8">8</button>
                                 <button class="num-btn" data-val="9">9</button>
-                                <button class="num-btn btn-action" id="btn-clear-num" title="Xóa tất cả">C</button>
+                                <button class="num-btn btn-action" id="btn-clear-num">C</button>
                                 <button class="num-btn" data-val="0">0</button>
-                                <button class="num-btn btn-action" id="btn-backspace" title="Xóa 1 ký tự">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                        width="20" height="20">
+                                <button class="num-btn btn-action" id="btn-backspace">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
                                         <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
                                         <line x1="18" y1="9" x2="12" y2="15"></line>
                                         <line x1="12" y1="9" x2="18" y2="15"></line>
                                     </svg>
                                 </button>
                             </div>
-
-                            <!-- 1B: Multiple Choice Grid -->
-                            <div id="mcq-view" class="mcq-grid hidden">
-                                <button class="mcq-option-btn" data-choice="0">15</button>
-                                <button class="mcq-option-btn" data-choice="1">16</button>
-                                <button class="mcq-option-btn" data-choice="2">14</button>
-                                <button class="mcq-option-btn" data-choice="3">18</button>
+                            <!-- Viết tay bằng AI (đang ẩn) -->
+                            <div id="tab-canvas" class="hidden" style="display:none;">
+                                <canvas id="handwriting-canvas" width="360" height="180"></canvas>
                             </div>
-                        </div>
-
-                        <!-- Tab 2: Canvas (Hidden for now) -->
-                        <div id="tab-canvas" class="tab-content hidden" style="display:none;">
-                            <canvas id="handwriting-canvas" width="360" height="180"></canvas>
+                            <div id="mcq-view" class="mcq-grid hidden">
+                                <button class="mcq-option-btn" data-choice="0">0</button>
+                                <button class="mcq-option-btn" data-choice="1">0</button>
+                                <button class="mcq-option-btn" data-choice="2">0</button>
+                                <button class="mcq-option-btn" data-choice="3">0</button>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Bottom Submit & Control Bar -->
                 <div class="quiz-bottom-actions">
-                    <button id="skip-q-btn" class="btn btn-outline">Bỏ qua</button>
-                    <button id="submit-answer-btn" class="btn btn-primary btn-grow">
-                        Gửi Kết Quả ➔
-                    </button>
+                    <button id="skip-q-btn" class="btn btn-outline">⏭️ <span data-i18n="skip">Bỏ qua</span></button>
+                    <button id="submit-answer-btn" class="btn btn-primary btn-grow"><span data-i18n="submit">Gửi</span> ➔</button>
                 </div>
             </section>
 
-            <!-- 3. WORD MEMORY TEST SCREEN -->
+            <!-- 3. WORD MEMORY -->
             <section id="word-memory-screen" class="screen">
-                <!-- Memory Header -->
                 <div class="wm-header glass-panel">
-                    <button type="button" class="back-nav-btn" data-back="home" title="Quay lại">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                            height="18">
+                    <button type="button" class="back-nav-btn" data-back="home" data-i18n-title="back" title="Quay lại">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
-                        Back
                     </button>
                     <div class="wm-header-left">
-                        <span class="wm-title-badge">🧠 Nhớ Từ (Cuối Tuần)</span>
-                        <span class="wm-status-text" id="wm-status-text">Giai đoạn 1: Ghi nhớ 20 từ</span>
+                        <span class="wm-title-badge">📝 <span data-i18n="modeWord">Nhớ Từ</span></span>
+                        <span class="wm-status-text" id="wm-status-text">1/2</span>
                     </div>
-                    <div class="wm-timer-badge" id="wm-timer-badge">
-                        ⏱️ <span id="wm-timer-text">120s</span>
-                    </div>
+                    <div class="wm-timer-badge" id="wm-timer-badge">⏱️ <span id="wm-timer-text">2:00</span></div>
                 </div>
 
-                <!-- PHASE 1: MEMORIZE PHASE (Hiển thị 20 từ) -->
                 <div id="wm-memorize-phase" class="wm-phase-container">
                     <div class="wm-instruction-card glass-panel">
-                        <p>Hãy tập trung ghi nhớ danh sách <strong>20 từ (mỗi từ đúng 2 tiếng)</strong> dưới đây trong
-                            thời gian <strong>2 phút (120 giây)</strong>:</p>
+                        <p data-i18n="wmMemorize">👀 Nhớ 20 từ trong 2 phút</p>
                     </div>
-
-                    <div class="words-grid" id="wm-words-grid">
-                        <!-- 20 words dynamically generated -->
-                    </div>
-
+                    <div class="words-grid" id="wm-words-grid"></div>
                     <div class="wm-actions">
-                        <button id="wm-early-submit-btn" class="btn btn-primary btn-lg pulse-glow btn-grow">
-                            ⚡ Đã Nhớ Xong (Bắt Đầu Nộp Bài Sớm) ➔
-                        </button>
+                        <button id="wm-early-submit-btn" class="btn btn-primary btn-lg pulse-glow btn-grow">✅ <span data-i18n="wmDone">Đã nhớ xong</span> ➔</button>
                     </div>
                 </div>
 
-                <!-- PHASE 2: RECALL INPUT PHASE (Khung điền 20 từ) -->
                 <div id="wm-recall-phase" class="wm-phase-container hidden">
                     <div class="wm-instruction-card glass-panel">
-                        <p>Danh sách từ đã bị ẩn! Hãy gõ lại các từ bạn vừa nhớ được vào các khung bên dưới (không cần
-                            đúng thứ tự):</p>
+                        <p data-i18n="wmRecall">✍️ Gõ lại các từ (không cần đúng thứ tự)</p>
                     </div>
-
-                    <div class="recall-grid" id="wm-recall-grid">
-                        <!-- 20 input boxes dynamically generated -->
-                    </div>
-
+                    <div class="recall-grid" id="wm-recall-grid"></div>
                     <div class="wm-actions">
-                        <button id="wm-finish-recall-btn" class="btn btn-primary btn-lg btn-grow">
-                            ✅ Hoàn Thành & Chấm Điểm ➔
-                        </button>
+                        <button id="wm-finish-recall-btn" class="btn btn-primary btn-lg btn-grow">🏁 <span data-i18n="wmFinish">Chấm điểm</span> ➔</button>
                     </div>
                 </div>
 
-                <!-- PHASE 3: MEMORY RESULT PHASE -->
                 <div id="wm-result-phase" class="wm-phase-container hidden">
                     <div class="result-header">
                         <div class="trophy-badge pulse-glow" id="wm-trophy-icon">🏆</div>
-                        <h1 class="result-title" id="wm-result-title">Kết Quả Nhớ Từ Cuối Tuần</h1>
-                        <p class="result-subtitle" id="wm-result-subtitle">Đánh giá khả năng ghi nhớ ngắn hạn của bạn
-                        </p>
                     </div>
-
                     <div class="result-grid">
                         <div class="result-card glass-panel highlight">
-                            <span class="rc-label">Số Từ Nhớ Đúng</span>
-                            <span class="rc-value" id="wm-res-correct-count">16 / 20</span>
-                            <span class="rc-sub" id="wm-res-accuracy-pct">80% chính xác</span>
+                            <span class="rc-label">✅ <span data-i18n="correctWords">Từ đúng</span></span>
+                            <span class="rc-value" id="wm-res-correct-count">0 / 20</span>
                         </div>
                         <div class="result-card glass-panel">
-                            <span class="rc-label">Thời Gian Ghi Nhớ</span>
-                            <span class="rc-value accent" id="wm-res-memo-time">1m 15s</span>
-                            <span class="rc-sub">Thời gian đọc từ</span>
+                            <span class="rc-label">⏱️ <span data-i18n="time">Thời gian</span></span>
+                            <span class="rc-value accent" id="wm-res-memo-time">0s</span>
                         </div>
                     </div>
-
                     <div class="session-detail-card glass-panel">
-                        <h3 class="card-section-title">Bảng Đối Chiếu Từ Nhớ Được</h3>
                         <div class="wm-comparison-wrapper">
-                            <div class="wm-comparison-list" id="wm-comparison-list">
-                                <!-- Dynamically filled comparison -->
-                            </div>
+                            <div class="wm-comparison-list" id="wm-comparison-list"></div>
                         </div>
                     </div>
-
                     <div class="result-actions">
-                        <button id="wm-retry-btn" class="btn btn-primary btn-lg">
-                            🔄 Thử Lại Kiểm Tra Trí Nhớ
-                        </button>
-                        <button id="wm-home-btn" class="btn btn-secondary btn-lg">
-                            🏠 Về Trang Chủ
-                        </button>
+                        <button id="wm-retry-btn" class="btn btn-primary btn-lg">🔄 <span data-i18n="retry">Chơi lại</span></button>
+                        <button id="wm-home-btn" class="btn btn-secondary btn-lg">🏠 <span data-i18n="home">Trang chủ</span></button>
                     </div>
                 </div>
             </section>
 
-            <!-- 4. RESULT SCREEN (MATH) -->
+            <!-- 4. MATH RESULT -->
             <section id="result-screen" class="screen">
-                <div class="screen-top-bar">
-                    <button type="button" class="back-nav-btn" data-back="home" title="Quay lại">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                            height="18">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                        Back
-                    </button>
-                </div>
                 <div class="result-header">
                     <div class="trophy-badge pulse-glow">🏆</div>
-                    <h1 class="result-title">Hoàn Thành Bài Tập!</h1>
-                    <p class="result-subtitle" id="result-eval-text">Xuất sắc! Phản xạ tính toán của bạn rất ấn tượng.
-                    </p>
+                    <h1 class="result-title" data-i18n="done">Hoàn thành!</h1>
                 </div>
-
-                <!-- Summary Cards Grid -->
                 <div class="result-grid">
                     <div class="result-card glass-panel highlight">
-                        <span class="rc-label">Số Câu Đúng</span>
-                        <span class="rc-value" id="res-correct-count">10 / 10</span>
-                        <span class="rc-sub" id="res-accuracy-pct">100% chính xác</span>
+                        <span class="rc-label">✅ <span data-i18n="correct">Đúng</span></span>
+                        <span class="rc-value" id="res-correct-count">0 / 10</span>
+                        <span class="rc-sub" id="res-skip-info"></span>
                     </div>
-
                     <div class="result-card glass-panel">
-                        <span class="rc-label">Tổng Thời Gian</span>
-                        <span class="rc-value" id="res-total-time">0m 45s</span>
-                        <span class="rc-sub">Tổng phiên tập</span>
+                        <span class="rc-label">⏱️ <span data-i18n="totalTime">Tổng thời gian</span></span>
+                        <span class="rc-value" id="res-total-time">0s</span>
                     </div>
-
                     <div class="result-card glass-panel">
-                        <span class="rc-label">Tốc Độ Trung Bình</span>
-                        <span class="rc-value accent" id="res-avg-speed">2.6s</span>
-                        <span class="rc-sub">Giây / mỗi câu</span>
+                        <span class="rc-label">⚡ <span data-i18n="perQuestion">Mỗi câu</span></span>
+                        <span class="rc-value accent" id="res-avg-speed">0s</span>
                     </div>
-
                     <div class="result-card glass-panel">
-                        <span class="rc-label">Chuỗi Đúng Tốt Nhất</span>
-                        <span class="rc-value fire" id="res-max-streak">10 🔥</span>
-                        <span class="rc-sub">Câu đúng liên tiếp</span>
+                        <span class="rc-label">🔥 <span data-i18n="bestStreak">Chuỗi đúng</span></span>
+                        <span class="rc-value fire" id="res-max-streak">0</span>
                     </div>
                 </div>
-
-                <!-- History Breakdown Table for current session -->
                 <div class="session-detail-card glass-panel">
-                    <h3 class="card-section-title">Chi Tiết Từng Câu Hỏi</h3>
                     <div class="questions-list-wrapper">
-                        <div class="questions-list" id="session-questions-list">
-                            <!-- Dynamically filled -->
-                        </div>
+                        <div class="questions-list" id="session-questions-list"></div>
                     </div>
                 </div>
-
-                <!-- Result Actions -->
                 <div class="result-actions">
-                    <button id="retry-btn" class="btn btn-primary btn-lg">
-                        🔄 Luyện Tập Lại
-                    </button>
-                    <button id="result-home-btn" class="btn btn-secondary btn-lg">
-                        🏠 Về Trang Chủ
-                    </button>
+                    <button id="retry-btn" class="btn btn-primary btn-lg">🔄 <span data-i18n="retry">Chơi lại</span></button>
+                    <button id="result-home-btn" class="btn btn-secondary btn-lg">🏠 <span data-i18n="home">Trang chủ</span></button>
                 </div>
             </section>
 
-            <!-- 5. SETTINGS SCREEN -->
+            <!-- 5. SETTINGS -->
             <section id="settings-screen" class="screen">
                 <div class="settings-header">
-                    <button type="button" class="back-nav-btn" data-back="home" title="Quay lại">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                            height="18">
+                    <button type="button" class="back-nav-btn" data-back="home" data-i18n-title="back" title="Quay lại">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18">
                             <line x1="19" y1="12" x2="5" y2="12"></line>
                             <polyline points="12 19 5 12 12 5"></polyline>
                         </svg>
-                        Back
                     </button>
-                    <h1 class="settings-title">⚙️ Cài Đặt Ứng Dụng</h1>
-                    <p class="settings-subtitle">Cấu hình trải nghiệm luyện tập & lưu vĩnh viễn vào bộ nhớ</p>
+                    <h1 class="settings-title">⚙️ <span data-i18n="settings">Cài đặt</span></h1>
                 </div>
 
                 <div class="config-card glass-panel">
-                    <h2 class="config-heading">Thiết Lập Mặc Định</h2>
-
-                    <!-- Default Operation -->
                     <div class="form-group">
-                        <label class="form-label">Phép toán mặc định khi khởi động:</label>
+                        <label class="form-label">🧮 <span data-i18n="operation">Phép toán</span></label>
                         <div class="op-grid">
-                            <button type="button" class="op-chip active" id="set-op-mix" data-set-op="mix">
-                                <span class="op-symbol">🎲</span> Hỗn hợp (+, -, ×)
-                            </button>
-                            <button type="button" class="op-chip" id="set-op-add" data-set-op="add">
-                                <span class="op-symbol">+</span> Phép Cộng
-                            </button>
-                            <button type="button" class="op-chip" id="set-op-sub" data-set-op="sub">
-                                <span class="op-symbol">-</span> Phép Trừ
-                            </button>
-                            <button type="button" class="op-chip" id="set-op-mul" data-set-op="mul">
-                                <span class="op-symbol">×</span> Phép Nhân
-                            </button>
+                            <button type="button" class="op-chip active" data-set-op="mix">🎲 <span data-i18n="opMix">Hỗn hợp</span></button>
+                            <button type="button" class="op-chip" data-set-op="add">+</button>
+                            <button type="button" class="op-chip" data-set-op="sub">−</button>
+                            <button type="button" class="op-chip" data-set-op="mul">×</button>
+                            <button type="button" class="op-chip" data-set-op="div">÷</button>
                         </div>
                     </div>
-
-                    <!-- Default Question Count -->
                     <div class="form-group">
-                        <label class="form-label">Số lượng câu mặc định:</label>
+                        <label class="form-label">🔢 <span data-i18n="questionCount">Số câu</span></label>
                         <div class="segment-control" id="settings-qcount-segment">
-                            <button type="button" class="segment-btn active" data-set-count="10">10 câu</button>
-                            <button type="button" class="segment-btn" data-set-count="20">20 câu</button>
-                            <button type="button" class="segment-btn" data-set-count="90">90 câu</button>
+                            <button type="button" class="segment-btn active" data-set-count="10">10</button>
+                            <button type="button" class="segment-btn" data-set-count="20">20</button>
+                            <button type="button" class="segment-btn" data-set-count="90">90</button>
                         </div>
                     </div>
-
-                    <!-- Audio sound toggle -->
+                    <div class="form-group">
+                        <label class="form-label">🌐 <span data-i18n="language">Ngôn ngữ</span></label>
+                        <div class="segment-control" id="settings-lang-segment">
+                            <button type="button" class="segment-btn active" data-set-lang="vi">Tiếng Việt</button>
+                            <button type="button" class="segment-btn" data-set-lang="en">English</button>
+                        </div>
+                    </div>
                     <div class="form-group">
                         <div class="setting-toggle-row">
                             <div class="str-left">
-                                <span class="str-title">🔊 Hiệu ứng âm thanh</span>
-                                <span class="str-desc">Phát tiếng khi trả lời đúng/sai & nộp bài</span>
+                                <span class="str-title">🔊 <span data-i18n="sound">Âm thanh</span></span>
                             </div>
                             <label class="switch-toggle">
                                 <input type="checkbox" id="setting-sound-toggle">
@@ -652,153 +405,59 @@
                 </div>
 
                 <div class="settings-actions">
-                    <button type="button" class="btn btn-primary btn-lg btn-grow" id="save-settings-btn">
-                        💾 Lưu Cài Đặt Vĩnh Viễn
-                    </button>
-                    <button type="button" class="btn btn-secondary btn-lg" id="reset-settings-btn">
-                        🔄 Đặt Lại Mặc Định
-                    </button>
+                    <button type="button" class="btn btn-primary btn-lg btn-grow" id="save-settings-btn">💾 <span data-i18n="save">Lưu</span></button>
+                    <button type="button" class="btn btn-secondary btn-lg" id="reset-settings-btn">↺ <span data-i18n="reset">Mặc định</span></button>
+                </div>
+                <div class="settings-actions">
+                    <button type="button" class="btn btn-danger btn-sm" id="clear-history-btn">🗑️ <span data-i18n="clearHistory">Xóa kết quả</span></button>
                 </div>
 
-                <div id="settings-toast" class="toast-notification hidden">
-                    ✅ Đã lưu cài đặt thành công!
-                </div>
+                <div id="settings-toast" class="toast-notification hidden">✅</div>
             </section>
         </main>
 
-        <!-- READY CONFIRMATION POPUP MODAL -->
+        <!-- READY POPUP -->
         <div id="ready-modal" class="modal-overlay hidden">
             <div class="modal-content glass-panel ready-card">
-                <div class="ready-icon pulse-glow">⏱️</div>
-                <h2 class="ready-title">Bạn đã sẵn sàng chưa?</h2>
-                <p class="ready-desc">Bài tập gồm các phép tính 1 chữ số (+, -, ×). Đồng hồ tính tổng thời gian sẽ bắt
-                    đầu chạy ngay khi bạn bấm Sẵn sàng!</p>
+                <div class="ready-icon pulse-glow">🚀</div>
+                <h2 class="ready-title" data-i18n="ready">Sẵn sàng?</h2>
+                <p class="ready-desc" id="ready-desc">10 · + − × ÷</p>
                 <div class="ready-actions">
-                    <button type="button" id="ready-start-btn" class="btn btn-primary btn-lg pulse-glow btn-grow">🚀 Sẵn
-                        Sàng!</button>
-                    <button type="button" id="ready-cancel-btn" class="btn btn-secondary">Quay lại</button>
+                    <button type="button" id="ready-start-btn" class="btn btn-primary btn-lg pulse-glow btn-grow" data-i18n="go">Bắt đầu!</button>
+                    <button type="button" id="ready-cancel-btn" class="btn btn-secondary" data-i18n="cancel">Quay lại</button>
                 </div>
             </div>
         </div>
 
-        <!-- STATS & TRACKING CHARTS MODAL OVERLAY -->
-        <div id="stats-modal" class="modal-overlay hidden">
-            <div class="modal-content glass-panel">
-                <div class="modal-header">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <button type="button" class="back-nav-btn" id="modal-back-btn" title="Quay lại">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18"
-                                height="18">
-                                <line x1="19" y1="12" x2="5" y2="12"></line>
-                                <polyline points="12 19 5 12 12 5"></polyline>
-                            </svg>
-                            Back
-                        </button>
-                        <h2 class="modal-title">📊 Biểu Đồ Thống Kê Tiến Độ</h2>
-                    </div>
-                    <button id="close-stats-modal-btn" class="close-btn" aria-label="Đóng">&times;</button>
-                </div>
-
-                <!-- Time View Filter Tabs (Hidden) -->
-                <div class="stats-time-filter hidden" style="display:none;">
-                    <button type="button" class="st-filter-btn active" data-filter="day">Hôm Nay (Ngày)</button>
-                    <button type="button" class="st-filter-btn" data-filter="week">7 Ngày Qua (Tuần)</button>
-                    <button type="button" class="st-filter-btn" data-filter="month">Tháng Này (Tháng)</button>
-                </div>
-
-                <div class="modal-body">
-                    <!-- Aggregate Overview Stats (Hidden) -->
-                    <div class="stats-overview-grid hidden" style="display:none;">
-                        <div class="stat-box">
-                            <span class="sb-num" id="modal-stat-games">0</span>
-                            <span class="sb-label">Tổng Phiên Tập</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="sb-num" id="modal-stat-total-q">0</span>
-                            <span class="sb-label">Tổng Số Câu/Từ</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="sb-num" id="modal-stat-acc">0%</span>
-                            <span class="sb-label">Tỉ Lệ Chính Xác</span>
-                        </div>
-                        <div class="stat-box">
-                            <span class="sb-num" id="modal-stat-speed">0s</span>
-                            <span class="sb-label">Tốc Độ TB</span>
-                        </div>
-                    </div>
-
-                    <!-- 2 Main Charts Container -->
-                    <!-- Chart 1: Math Speed & Best Daily Time with 3 thresholds -->
-                    <div class="chart-container-card glass-panel">
-                        <div class="chart-header">
-                            <span class="chart-title">⚡ Thời Gian Tính Toán Tốt Nhất (7 Ngày Qua)</span>
-                        </div>
-                        <div class="chart-canvas-wrapper">
-                            <canvas id="progress-chart"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Chart 2: Word Memory Test 7-Day Progress -->
-                    <div class="chart-container-card glass-panel" style="margin-top: 15px;">
-                        <div class="chart-header">
-                            <span class="chart-title">🧠 Kết Quả Nhớ Từ (7 Ngày Qua)</span>
-                        </div>
-                        <div class="chart-canvas-wrapper">
-                            <canvas id="word-memory-chart"></canvas>
-                        </div>
-                    </div>
-
-                    <h3 class="modal-sub-title">Lịch Sử Bài Làm Chi Tiết</h3>
-                    <div class="history-list-wrapper">
-                        <div class="history-list" id="history-list-container">
-                            <div class="empty-history-text">Chưa có lịch sử làm bài. Hãy hoàn thành bài luyện tập đầu
-                                tiên!</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button id="clear-history-btn" class="btn btn-danger btn-sm">🗑️ Xóa Lịch Sử</button>
-                    <button id="close-stats-btn-bottom" class="btn btn-secondary btn-sm">Đóng</button>
+        <!-- CONFIRM POPUP (thay cho confirm() của trình duyệt) -->
+        <div id="confirm-modal" class="modal-overlay hidden">
+            <div class="modal-content glass-panel ready-card">
+                <div class="ready-icon">❓</div>
+                <h2 class="ready-title" id="confirm-text">?</h2>
+                <div class="ready-actions">
+                    <button type="button" id="confirm-yes-btn" class="btn btn-primary btn-lg btn-grow" data-i18n="yes">Đồng ý</button>
+                    <button type="button" id="confirm-no-btn" class="btn btn-secondary" data-i18n="no">Không</button>
                 </div>
             </div>
         </div>
 
-        <!-- BOTTOM NAVIGATION BAR (FIXED MOBILE NAV BAR) -->
         <nav class="bottom-nav" id="bottom-nav">
             <button class="bnav-btn active" id="bnav-home-btn" data-nav="home">
-                <div class="bnav-icon">
-                    <span>🏠</span>
-                </div>
-                <span class="bnav-label">Chơi</span>
+                <div class="bnav-icon"><span>🏠</span></div>
+                <span class="bnav-label" data-i18n="navPlay">Chơi</span>
             </button>
-
-            <button class="bnav-btn" id="bnav-stats-btn" data-nav="stats">
-                <div class="bnav-icon">
-                    <span>🏆</span>
-                </div>
-                <span class="bnav-label">Thành Tích</span>
-            </button>
-
             <button class="bnav-btn" id="bnav-settings-btn" data-nav="settings">
-                <div class="bnav-icon">
-                    <span>⚙️</span>
-                </div>
-                <span class="bnav-label">Cài Đặt</span>
+                <div class="bnav-icon"><span>⚙️</span></div>
+                <span class="bnav-label" data-i18n="settings">Cài đặt</span>
             </button>
         </nav>
-
     </div>
 
     <script src="script.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').then((reg) => {
-                    console.log('PWA ServiceWorker registered successfully:', reg.scope);
-                    reg.update();
-                }).catch((err) => {
-                    console.warn('PWA ServiceWorker registration failed:', err);
-                });
+                navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
             });
         }
     </script>

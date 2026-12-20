@@ -3,7 +3,6 @@
    Bright, Colorful, Child-Friendly, Gamified Learning Experience
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Outfit:wght@600;700;800&display=swap');
 
 :root {
     /* Page & Card Colors */
@@ -44,8 +43,8 @@
     --text-dim: #94A3B8;       /* Slate 400 */
 
     /* Fonts */
-    --font-heading: 'Fredoka', 'Outfit', cursive, sans-serif;
-    --font-body: 'Quicksand', 'Plus Jakarta Sans', sans-serif;
+    --font-heading: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif;
+    --font-body: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif;
 
     /* Border Radius */
     --radius-sm: 14px;
@@ -1113,7 +1112,8 @@ body {
     box-shadow: var(--shadow-card);
 }
 
-.recall-input-box {
+.recall-input-box,
+.recall-input {
     width: 100%;
     padding: 12px;
     border: 2px solid #E2E8F0;
@@ -1125,7 +1125,8 @@ body {
     text-align: center;
 }
 
-.recall-input-box:focus {
+.recall-input-box:focus,
+.recall-input:focus {
     outline: none;
     border-color: var(--pink);
     box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.15);
@@ -1423,3 +1424,212 @@ body {
 /* Utility Classes */
 .hidden { display: none !important; }
 
+
+
+/* --------------------------------------------------------------------------
+   v2: Nút ngôn ngữ, biểu đồ trang chủ, popup xác nhận
+   -------------------------------------------------------------------------- */
+.lang-btn span {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+.total-session-timer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--cyan);
+    background: rgba(6, 182, 212, 0.1);
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(6, 182, 212, 0.2);
+}
+
+.home-charts {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.period-toggle {
+    display: flex;
+    background: var(--bg-card-subtle);
+    border: var(--border-soft);
+    border-radius: var(--radius-full);
+    padding: 4px;
+    gap: 4px;
+}
+
+.period-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+    padding: 8px 0;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.period-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(2, 132, 199, 0.3);
+}
+
+.chart-card {
+    background: var(--bg-card);
+    border: var(--border-card);
+    border-radius: var(--radius-md);
+    padding: 12px 14px 10px;
+}
+
+.chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+}
+
+.chart-title {
+    font-family: var(--font-heading);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--text-main);
+}
+
+.chart-unit {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-dim);
+}
+
+.chart-box {
+    position: relative;
+    height: 170px;
+}
+
+.chart-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--text-dim);
+    background: var(--bg-card);
+}
+
+.chart-empty.hidden,
+.lang-btn .hidden {
+    display: none;
+}
+
+.q-item-row .q-item-tries {
+    font-size: 0.8rem;
+    color: var(--danger);
+    font-weight: 700;
+}
+
+/* Danh sách kết quả từng câu / từng từ */
+.questions-list,
+.wm-comparison-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.q-item-row,
+.wm-comp-row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    background: var(--green-light);
+}
+
+.wm-comp-row {
+    grid-template-columns: 1fr 1fr;
+}
+
+.q-item-row.is-wrong,
+.wm-comp-row.is-missed {
+    background: var(--orange-light);
+}
+
+.q-item-expr,
+.wm-target-word {
+    color: var(--text-main);
+}
+
+.q-item-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.wm-entered-word {
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.words-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.word-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: var(--border-card);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+.word-num {
+    min-width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--purple-light);
+    color: var(--purple);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mcq-option-btn:disabled {
+    opacity: 0.4;
+}
+
+.recall-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.recall-num {
+    font-weight: 800;
+    color: var(--text-dim);
+    min-width: 26px;
+}
+
+#skip-q-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
