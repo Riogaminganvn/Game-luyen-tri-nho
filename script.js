@@ -79,7 +79,7 @@
             operation: 'Phép toán', opMix: 'Hỗn hợp', questionCount: 'Số câu', language: 'Ngôn ngữ', save: 'Lưu', reset: 'Mặc định',
             clearHistory: 'Xóa kết quả', ready: 'Sẵn sàng?', go: 'Bắt đầu!', cancel: 'Quay lại', yes: 'Đồng ý', no: 'Không',
             navPlay: 'Chơi',
-            qUnit: 'câu', tryAgain: '💪 Thử lại nhé!', skippedAnswer: 'Đáp án', skippedShort: 'bỏ qua', wrongTries: 'lần sai',
+            qUnit: 'câu', tryAgain: '💪 Thử lại nhé!', skipLater: '⏭️ Làm lại câu này sau', skippedShort: 'câu bỏ qua', wrongTries: 'lần sai',
             notEntered: '(trống)', typed: 'Gõ',
             confirmExit: 'Dừng bài đang làm?', confirmReset: 'Về cài đặt mặc định?', confirmClear: 'Xóa toàn bộ kết quả?',
             toastSaved: '✅ Đã lưu', toastReset: '↺ Đã về mặc định', toastCleared: '🗑️ Đã xóa',
@@ -101,7 +101,7 @@
             operation: 'Operation', opMix: 'Mixed', questionCount: 'Questions', language: 'Language', save: 'Save', reset: 'Default',
             clearHistory: 'Clear results', ready: 'Ready?', go: 'Go!', cancel: 'Back', yes: 'Yes', no: 'No',
             navPlay: 'Play',
-            qUnit: 'questions', tryAgain: '💪 Try again!', skippedAnswer: 'Answer', skippedShort: 'skipped', wrongTries: 'wrong tries',
+            qUnit: 'questions', tryAgain: '💪 Try again!', skipLater: '⏭️ This one comes back later', skippedShort: 'skipped', wrongTries: 'wrong tries',
             notEntered: '(empty)', typed: 'Typed',
             confirmExit: 'Stop this round?', confirmReset: 'Restore default settings?', confirmClear: 'Delete all results?',
             toastSaved: '✅ Saved', toastReset: '↺ Defaults restored', toastCleared: '🗑️ Cleared',
@@ -1058,8 +1058,11 @@
             for (let i = 0; i < this.config.questionCount; i++) questions.push(MathGenerator.generate(this.config.opType));
 
             this.quizState = {
-                active: true, currentQIndex: 0, questions, results: [],
-                currentStreak: 0, maxStreak: 0, wrongTriesCurrent: 0,
+                active: true, currentQIndex: 0, questions,
+                // Hàng đợi câu chưa làm đúng. Bỏ qua = đưa câu xuống cuối hàng đợi.
+                queue: questions.map((_, i) => i),
+                qStats: questions.map(() => ({ wrongTries: 0, skips: 0, timeSec: 0 })),
+                currentStreak: 0, maxStreak: 0,
                 userAnswerInput: '', isTransitioning: false,
                 sessionTimerInterval: null, nextTimeout: null,
                 questionStartTime: Date.now(), sessionStartTime: Date.now()
@@ -1067,7 +1070,7 @@
 
             this.switchScreen('quiz');
             this.startSessionTimer();
-            this.loadQuestion(0);
+            this.loadNextQuestion();
         }
 
         startSessionTimer() {
@@ -1086,12 +1089,14 @@
             document.getElementById('op-type-tag').textContent = `${q.symbol} ${Lang.t(OP_KEYS[q.op])}`;
         }
 
-        loadQuestion(index) {
+        /** Lấy câu đầu hàng đợi; hết hàng đợi (tất cả đã đúng) mới kết thúc lượt. */
+        loadNextQuestion() {
             if (!this.quizState.active) return;
-            if (index >= this.quizState.questions.length) { this.finishQuiz(); return; }
+            if (this.quizState.queue.length === 0) { this.finishQuiz(); return; }
 
+            const index = this.quizState.queue[0];
             const q = this.quizState.questions[index];
-            Object.assign(this.quizState, { isTransitioning: false, currentQIndex: index, userAnswerInput: '', wrongTriesCurrent: 0, questionStartTime: Date.now() });
+            Object.assign(this.quizState, { isTransitioning: false, currentQIndex: index, userAnswerInput: '', questionStartTime: Date.now() });
 
             const card = document.getElementById('question-card');
             card?.classList.remove('correct-flash', 'wrong-flash');
@@ -1099,8 +1104,12 @@
             this.renderAnswerPreview('');
 
             const total = this.quizState.questions.length;
-            document.getElementById('quiz-progress-text').textContent = `${index + 1}/${total}`;
-            document.getElementById('quiz-progress-fill').style.width = `${((index + 1) / total) * 100}%`;
+            const solved = total - this.quizState.queue.length;
+            document.getElementById('quiz-progress-text').textContent = `${solved + 1}/${total}`;
+            document.getElementById('quiz-progress-fill').style.width = `${((solved + 1) / total) * 100}%`;
+            // Chỉ còn 1 câu thì không bỏ qua được nữa
+            const skipBtn = document.getElementById('skip-q-btn');
+            if (skipBtn) skipBtn.disabled = this.quizState.queue.length <= 1;
 
             const streakBadge = document.getElementById('streak-badge');
             if (this.quizState.currentStreak >= 2) {
@@ -1154,20 +1163,19 @@
 
         skipCurrentQuestion() {
             if (!this.quizState.active || this.quizState.isTransitioning) return;
-            const q = this.quizState.questions[this.quizState.currentQIndex];
+            if (this.quizState.queue.length <= 1) return;
             this.quizState.isTransitioning = true;
             this.quizState.currentStreak = 0;
-            this.recordQuestion(q, { skipped: true, correct: false });
-            this.showEncouragementToast(`⏭️ ${Lang.t('skippedAnswer')}: ${q.answer}`);
-            this.quizState.nextTimeout = setTimeout(() => this.loadQuestion(this.quizState.currentQIndex + 1), 1200);
+            this.addTimeToCurrent();
+            this.quizState.qStats[this.quizState.currentQIndex].skips++;
+            // Không hiện đáp án: người chơi phải quay lại làm đúng câu này
+            this.quizState.queue.push(this.quizState.queue.shift());
+            this.showEncouragementToast(Lang.t('skipLater'));
+            this.quizState.nextTimeout = setTimeout(() => this.loadNextQuestion(), 900);
         }
 
-        recordQuestion(q, { skipped, correct }) {
-            this.quizState.results.push({
-                expr: q.exprStr, answer: q.answer, correct, skipped,
-                wrongTries: this.quizState.wrongTriesCurrent,
-                timeSec: round1((Date.now() - this.quizState.questionStartTime) / 1000)
-            });
+        addTimeToCurrent() {
+            this.quizState.qStats[this.quizState.currentQIndex].timeSec += (Date.now() - this.quizState.questionStartTime) / 1000;
         }
 
         evaluateAnswer(valStr, clickedBtn = null) {
@@ -1186,15 +1194,16 @@
                 clickedBtn?.classList.add('correct');
                 this.quizState.currentStreak++;
                 this.quizState.maxStreak = Math.max(this.quizState.maxStreak, this.quizState.currentStreak);
-                this.recordQuestion(q, { skipped: false, correct: true });
-                this.quizState.nextTimeout = setTimeout(() => this.loadQuestion(this.quizState.currentQIndex + 1), 600);
+                this.addTimeToCurrent();
+                this.quizState.queue.shift();
+                this.quizState.nextTimeout = setTimeout(() => this.loadNextQuestion(), 600);
             } else {
                 // Sai: giữ nguyên câu, cho làm lại (đúng mới qua). Không làm lộ đáp án.
                 soundEngine.playWrong();
                 card?.classList.remove('correct-flash'); card?.classList.add('wrong-flash');
                 preview?.classList.add('incorrect');
                 clickedBtn?.classList.add('incorrect');
-                this.quizState.wrongTriesCurrent++;
+                this.quizState.qStats[this.quizState.currentQIndex].wrongTries++;
                 this.quizState.currentStreak = 0;
                 this.showEncouragementToast(Lang.t('tryAgain'));
                 this.quizState.nextTimeout = setTimeout(() => {
@@ -1227,17 +1236,22 @@
             clearInterval(this.quizState.sessionTimerInterval);
             this.quizState.active = false;
 
-            const results = this.quizState.results;
+            const results = this.quizState.questions.map((q, i) => ({
+                expr: q.exprStr, answer: q.answer,
+                skips: this.quizState.qStats[i].skips,
+                wrongTries: this.quizState.qStats[i].wrongTries,
+                timeSec: round1(this.quizState.qStats[i].timeSec)
+            }));
             const total = results.length;
             const timeSec = Math.max(1, Math.round((Date.now() - this.quizState.sessionStartTime) / 1000));
-            const correct = results.filter(r => r.correct).length;
-            const skipped = results.filter(r => r.skipped).length;
+            const correct = total; // lượt chỉ kết thúc khi mọi câu đã làm đúng
+            const skipped = results.filter(r => r.skips > 0).length;
             const wrongTries = results.reduce((a, r) => a + r.wrongTries, 0);
             const secPerQ = round1(timeSec / total);
 
             ResultsStore.saveSession({ ts: Date.now(), type: 'math', op: this.config.opType, total, correct, skipped, wrongTries, timeSec, secPerQ });
 
-            document.getElementById('res-correct-count').textContent = `${correct} / ${total}`;
+            document.getElementById('res-correct-count').textContent = `${total} ${Lang.t('qUnit')}`;
             const extra = [];
             if (skipped) extra.push(`⏭️ ${skipped} ${Lang.t('skippedShort')}`);
             if (wrongTries) extra.push(`❌ ${wrongTries} ${Lang.t('wrongTries')}`);
@@ -1250,8 +1264,9 @@
             list.innerHTML = '';
             results.forEach((r, idx) => {
                 const row = document.createElement('div');
-                row.className = `q-item-row ${r.correct ? 'is-correct' : 'is-wrong'}`;
-                const status = r.skipped ? `⏭️ ${r.answer}` : `✅ ${r.answer}`;
+                const clean = r.skips === 0 && r.wrongTries === 0;
+                row.className = `q-item-row ${clean ? 'is-correct' : 'is-wrong'}`;
+                const status = `${r.skips ? '⏭️' : '✅'} ${r.answer}`;
                 const tries = r.wrongTries ? `<span class="q-item-tries">❌×${r.wrongTries}</span>` : '';
                 row.innerHTML = `
                     <div class="q-item-expr">${idx + 1}. ${escapeHtml(r.expr)}</div>
