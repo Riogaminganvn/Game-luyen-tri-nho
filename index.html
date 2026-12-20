@@ -68,48 +68,119 @@
         <main class="main-content">
             <!-- 1. HOME -->
             <section id="home-screen" class="screen active">
-                <div class="hero-section playful-hero">
-                    <div class="hero-text-content">
-                        <span class="hero-badge" data-i18n="heroBadge">🧠 Xin chào!</span>
-                        <h1 class="hero-title" data-i18n="heroTitle">Sẵn sàng chưa?</h1>
+                <!-- HERO: não nâng tạ (hình vẽ SVG tự thiết kế) -->
+                <div class="hero-section brain-hero" id="brain-hero">
+                    <div class="power-meter" aria-hidden="true">
+                        <span class="power-pct" id="power-pct">10%</span>
+                        <div class="power-track"><div class="power-fill" id="power-fill"></div></div>
                     </div>
-                    <div class="mascot-wrapper">
-                        <div class="mascot-cloud-bg">☁️</div>
-                        <div class="mascot-character mascot-happy" id="hero-mascot">
-                            <svg viewBox="0 0 140 140" fill="none" class="mascot-svg">
-                                <!-- Shadow -->
-                                <ellipse cx="70" cy="128" rx="42" ry="8" fill="#CBD5E1" opacity="0.6" />
-                                <!-- Brain Body -->
-                                <path d="M70 20C46 20 28 36 28 60C28 78 37 90 50 97L52 112H88L90 97C103 90 112 78 112 60C112 36 94 20 70 20Z" fill="url(#brain-grad-soft)" />
-                                <!-- Brain Grooves/Folds -->
-                                <path d="M48 38C42 42 40 50 44 56C48 60 52 54 50 48" stroke="#FF5C8D" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.4" />
-                                <path d="M92 38C98 42 100 50 96 56C92 60 88 54 90 48" stroke="#FF5C8D" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.4" />
-                                <path d="M62 26C68 22 72 22 78 26" stroke="#FF5C8D" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.4" />
-                                <!-- Eyes -->
-                                <circle cx="54" cy="62" r="7" fill="#1E293B" />
-                                <circle cx="86" cy="62" r="7" fill="#1E293B" />
-                                <circle cx="56" cy="59" r="2.8" fill="#FFFFFF" />
-                                <circle cx="88" cy="59" r="2.8" fill="#FFFFFF" />
-                                <!-- Rosy Cheeks -->
-                                <ellipse cx="44" cy="70" rx="6" ry="3.8" fill="#FF477E" opacity="0.65" />
-                                <ellipse cx="96" cy="70" rx="6" ry="3.8" fill="#FF477E" opacity="0.65" />
-                                <!-- Smile -->
-                                <path d="M60 72Q70 83 80 72" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none" />
-                                <!-- Cute Arms & Glasses -->
-                                <path d="M30 65C22 68 18 75 24 78" stroke="#FF85A1" stroke-width="4.5" stroke-linecap="round" fill="none" />
-                                <path d="M110 65C118 68 122 75 116 78" stroke="#FF85A1" stroke-width="4.5" stroke-linecap="round" fill="none" />
-                                <!-- Gradient definition -->
-                                <defs>
-                                    <linearGradient id="brain-grad-soft" x1="28" y1="20" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#FF9EBB" />
-                                        <stop offset="1" stop-color="#FF6B93" />
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                        </div>
-                        <div class="mascot-star star-1">⭐</div>
-                        <div class="mascot-star star-2">✨</div>
-                    </div>
+
+                    <svg class="brain-lifter" viewBox="0 0 260 230" role="img" aria-label="Não nâng tạ">
+                        <defs>
+                            <radialGradient id="ray-grad" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="150">
+                                <stop offset="0.3" stop-color="#FFFFFF" stop-opacity="1" />
+                                <stop offset="0.55" stop-color="#38BDF8" stop-opacity="1" />
+                                <stop offset="1" stop-color="#0284C7" stop-opacity="0" />
+                            </radialGradient>
+                            <filter id="ray-glow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="2" result="b" />
+                                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                            </filter>
+                            <filter id="spark-glow" x="-300%" y="-300%" width="700%" height="700%">
+                                <feGaussianBlur stdDeviation="3" result="b" />
+                                <feMerge><feMergeNode in="b" /><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+                            </filter>
+                        </defs>
+                        <!-- tia sáng tỏa ra từ não: hiện dần theo % -->
+                        <g class="rays">
+                            <g class="ray-group ray-1"><polygon points="130,130 276.0,164.7 277.4,157.6" /><circle class="spark" cx="222.9" cy="149.8" r="3.2" /><polygon points="130,130 26.9,239.2 32.3,243.8" /><circle class="spark" cx="69.8" cy="196.9" r="3.2" /><polygon points="130,130 87.0,-13.6 80.3,-11.7" /><circle class="spark" cx="100.6" cy="39.6" r="3.2" /></g>
+                            <g class="ray-group ray-2"><polygon points="130,130 239.2,233.1 243.8,227.7" /><circle class="spark" cx="207.3" cy="199.6" r="3.2" /><polygon points="130,130 -13.6,173.0 -11.7,179.7" /><circle class="spark" cx="32.0" cy="161.8" r="3.2" /><polygon points="130,130 164.7,-16.0 157.6,-17.4" /><circle class="spark" cx="153.1" cy="21.4" r="3.2" /></g>
+                            <g class="ray-group ray-3"><polygon points="130,130 173.0,273.7 179.7,271.5" /><circle class="spark" cx="166.5" cy="242.2" r="3.2" /><polygon points="130,130 -16.0,95.3 -17.4,102.4" /><circle class="spark" cx="12.6" cy="105.1" r="3.2" /><polygon points="130,130 233.1,20.8 227.7,16.2" /><circle class="spark" cx="204.9" cy="46.8" r="3.2" /></g>
+                            <g class="ray-group ray-4"><polygon points="130,130 95.3,276.0 102.4,277.4" /><circle class="spark" cx="108.0" cy="233.7" r="3.2" /><polygon points="130,130 20.8,26.9 16.2,32.3" /><circle class="spark" cx="57.9" cy="65.1" r="3.2" /><polygon points="130,130 273.7,87.0 271.5,80.3" /><circle class="spark" cx="228.9" cy="97.9" r="3.2" /></g>
+                        </g>
+                        <!-- bóng dưới chân -->
+                        <ellipse cx="130" cy="218" rx="70" ry="8" fill="#0F172A" opacity="0.12" />
+
+                        <!-- chân + giày -->
+                        <g class="legs">
+                            <path d="M112 178 C110 192 108 200 106 206" class="b-limb" stroke="#E25A6B" stroke-width="8" stroke-linecap="round" fill="none" />
+                            <path d="M148 178 C150 192 152 200 154 206" class="b-limb" stroke="#E25A6B" stroke-width="8" stroke-linecap="round" fill="none" />
+                            <path d="M90 214 C90 204 100 202 110 204 L116 208 C118 214 114 216 108 216 L94 216 Z" fill="#4F7BFF" />
+                            <path d="M170 214 C170 204 160 202 150 204 L144 208 C142 214 146 216 152 216 L166 216 Z" fill="#4F7BFF" />
+                            <path d="M92 216 L114 216" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+                            <path d="M146 216 L168 216" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+                        </g>
+
+                        <!-- tay + tạ: cả nhóm di chuyển lên xuống -->
+                        <g class="lift">
+                            <!-- cánh tay (phần dưới bị thân não che) -->
+                            <path d="M70 52 C64 80 70 110 92 128" class="b-limb" stroke="#E25A6B" stroke-width="9" stroke-linecap="round" fill="none" />
+                            <path d="M190 52 C196 80 190 110 168 128" class="b-limb" stroke="#E25A6B" stroke-width="9" stroke-linecap="round" fill="none" />
+                            <!-- thanh tạ -->
+                            <rect x="18" y="44" width="224" height="7" rx="3.5" fill="#94A3B8" />
+                            <!-- bánh tạ trái -->
+                            <rect x="14" y="22" width="16" height="52" rx="5" fill="#334155" />
+                            <rect x="30" y="28" width="12" height="40" rx="4" fill="#475569" />
+                            <!-- bánh tạ phải -->
+                            <rect x="230" y="22" width="16" height="52" rx="5" fill="#334155" />
+                            <rect x="218" y="28" width="12" height="40" rx="4" fill="#475569" />
+                            <!-- nắm tay -->
+                            <circle cx="70" cy="48" r="9" class="b-fist" fill="#F0717F" />
+                            <circle cx="190" cy="48" r="9" class="b-fist" fill="#F0717F" />
+                            <rect x="62" y="56" width="16" height="5" rx="2" fill="#FBBF24" />
+                            <rect x="182" y="56" width="16" height="5" rx="2" fill="#FBBF24" />
+                        </g>
+
+                        <!-- thân não -->
+                        <g class="brain-body">
+                            <path d="M130 92 C116 80 92 82 84 98 C68 100 62 118 70 130 C62 144 72 164 90 164 C98 180 120 182 130 172 C140 182 162 180 170 164 C188 164 198 144 190 130 C198 118 192 100 176 98 C168 82 144 80 130 92 Z" class="b-fill" fill="#FF8FA3" stroke="#E5677D" stroke-width="3" />
+                            <!-- nếp nhăn -->
+                            <path class="b-line" d="M130 94 L130 170" stroke="#E5677D" stroke-width="3" stroke-linecap="round" />
+                            <path d="M92 104 C100 108 104 116 98 122" class="b-groove" data-at="0" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M78 136 C88 134 94 140 92 148" class="b-groove" data-at="20" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M112 92 C118 98 116 106 110 108" class="b-groove" data-at="0" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M168 104 C160 108 156 116 162 122" class="b-groove" data-at="0" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M182 136 C172 134 166 140 168 148" class="b-groove" data-at="20" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M148 92 C142 98 144 106 150 108" class="b-groove" data-at="0" stroke="#FFC2CD" stroke-width="3.5" stroke-linecap="round" fill="none" />
+                            <path d="M104 162 C110 156 118 158 120 166" class="b-groove" data-at="35" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M156 162 C150 156 142 158 140 166" class="b-groove" data-at="35" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M120 100 C124 106 122 112 116 114" class="b-groove" data-at="50" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M140 100 C136 106 138 112 144 114" class="b-groove" data-at="50" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M74 122 C80 120 86 124 86 130" class="b-groove" data-at="65" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M186 122 C180 120 174 124 174 130" class="b-groove" data-at="65" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M80 156 C86 152 92 156 92 162" class="b-groove" data-at="80" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <path d="M180 156 C174 152 168 156 168 162" class="b-groove" data-at="80" stroke="#FFC2CD" stroke-width="3" stroke-linecap="round" fill="none" />
+                            <!-- lông mày quyết tâm -->
+                            <path d="M100 118 L120 124" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                            <path d="M160 118 L140 124" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+                            <!-- mắt -->
+                            <g class="eyes">
+                                <ellipse cx="112" cy="134" rx="10" ry="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" />
+                                <ellipse cx="148" cy="134" rx="10" ry="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="2" />
+                                <circle cx="114" cy="136" r="5" fill="#1E293B" />
+                                <circle cx="146" cy="136" r="5" fill="#1E293B" />
+                                <circle cx="116" cy="134" r="1.6" fill="#FFFFFF" />
+                                <circle cx="148" cy="134" r="1.6" fill="#FFFFFF" />
+                            </g>
+                            <!-- má hồng -->
+                            <ellipse cx="96" cy="150" rx="6" ry="3.5" fill="#F43F5E" opacity="0.35" />
+                            <ellipse cx="164" cy="150" rx="6" ry="3.5" fill="#F43F5E" opacity="0.35" />
+                            <!-- miệng cười nghiến răng -->
+                            <path class="mouth" d="M116 154 Q130 166 144 154 Z" fill="#7F1D1D" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round" />
+                            <path d="M119 156 L141 156" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+                        </g>
+
+                        <!-- giọt mồ hôi -->
+                        <path class="sweat sweat-1" d="M66 112 C62 118 62 122 66 124 C70 122 70 118 66 112 Z" fill="#7DD3FC" />
+                        <path class="sweat sweat-2" d="M196 110 C192 116 192 120 196 122 C200 120 200 116 196 110 Z" fill="#7DD3FC" />
+                        <path class="sweat sweat-3" d="M80 90 C77 95 77 98 80 100 C83 98 83 95 80 90 Z" fill="#BAE6FD" />
+                        <path class="sweat sweat-4" d="M182 88 C179 93 179 96 182 98 C185 96 185 93 182 88 Z" fill="#BAE6FD" />
+                    </svg>
+
+                    <p class="brain-slogan">
+                        <strong data-i18n="slogan1">Ai cũng có bộ óc thiên tài,</strong>
+                        <span data-i18n="slogan2">Hãy luyện tập đủ nhiều để đánh thức nó</span>
+                    </p>
                 </div>
 
                 <div class="game-modes-section">

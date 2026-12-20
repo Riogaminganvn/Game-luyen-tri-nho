@@ -66,7 +66,7 @@
     const I18N = {
         vi: {
             brand: 'Tính Nhanh!', langTitle: 'English', sound: 'Âm thanh', settings: 'Cài đặt', back: 'Quay lại',
-            heroBadge: '🧠 Xin chào!', heroTitle: 'Sẵn sàng chưa?',
+            heroBadge: '🧠 Xin chào!', heroTitle: 'Sẵn sàng chưa?', slogan1: 'Ai cũng có bộ óc thiên tài,', slogan2: 'Hãy luyện tập đủ nhiều để đánh thức nó',
             modeMath: 'Tính Nhanh', modeWord: 'Nhớ Từ', wordPill: '20 từ · 2 phút',
             start: 'BẮT ĐẦU', periodDay: 'Ngày', periodWeek: 'Tuần', periodMonth: 'Tháng',
             chartMath: 'Tính nhanh', chartWord: 'Nhớ từ', unitSecPerQ: 'tổng số giây', unitWords: 'từ đúng / 20',
@@ -88,7 +88,7 @@
         },
         en: {
             brand: 'Quick Math!', langTitle: 'Tiếng Việt', sound: 'Sound', settings: 'Settings', back: 'Back',
-            heroBadge: '🧠 Hello!', heroTitle: 'Ready to play?',
+            heroBadge: '🧠 Hello!', heroTitle: 'Ready to play?', slogan1: 'Everyone has a genius brain,', slogan2: 'Train enough to wake it up',
             modeMath: 'Quick Math', modeWord: 'Word Memory', wordPill: '20 words · 2 min',
             start: 'START', periodDay: 'Day', periodWeek: 'Week', periodMonth: 'Month',
             chartMath: 'Quick math', chartWord: 'Word memory', unitSecPerQ: 'total seconds', unitWords: 'correct / 20',
@@ -1489,8 +1489,73 @@
         }
     }
 
+    // ==========================================================================
+    // 11. NÃO NÂNG TẠ: % sức mạnh từ 10% (đỏ) lên 99% (xanh lá)
+    // ==========================================================================
+    function startPowerMeter() {
+        const pctEl = document.getElementById('power-pct');
+        const fillEl = document.getElementById('power-fill');
+        const svg = document.querySelector('.brain-lifter');
+        if (!pctEl || !fillEl || !svg) return;
+        const lift = svg.querySelector('.lift');
+        const body = svg.querySelector('.brain-body');
+        const rays = [...svg.querySelectorAll('.ray-group')];
+        const grooves = [...svg.querySelectorAll('.b-groove')]; // nếp nhăn hiện dần theo mốc data-at
+        const RAY_AT = [40, 60, 80, 90];          // mốc hiện thêm từng nhóm tia sáng
+        const MIN = 10, MAX = 99, HOLD_MS = 2500;
+        // Tốc độ tăng %/giây: đều đến 20%, tăng dần 20→60%, từ 60% trở đi tăng nhanh hơn
+        const speedAt = (p) => p < 20 ? 4 : p < 60 ? 4 + (p - 20) * 0.2 : 12 + (p - 60) * 0.55;
+        // Thời gian 1 lần nâng tạ (giây), cũng nhanh dần theo cùng mốc
+        // Thời gian 1 lần nâng tạ (giây): nhanh dần đều ngay từ 10%
+        const periodAt = (p) => 1.0 - (p - MIN) * (1.0 - 0.3) / (MAX - MIN);
+
+        const paint = (v) => {
+            const k = (v - MIN) / (MAX - MIN);
+            const hue = Math.round(k * 92);            // 0 = đỏ → 92 = xanh lá chanh
+            const color = `hsl(${hue}, 80%, 42%)`;
+            pctEl.textContent = `${Math.round(v)}%`;
+            pctEl.style.color = color;
+            fillEl.style.width = `${v}%`;
+            fillEl.style.background = color;
+            svg.style.setProperty('--b-fill', `hsl(${hue}, 85%, ${68 - k * 16}%)`);
+            svg.style.setProperty('--b-stroke', `hsl(${hue}, 75%, ${48 - k * 12}%)`);
+            // nếp nhăn sáng dần cùng lúc với từng nhóm tia sáng
+            const glow = RAY_AT.filter(a => v >= a).length / RAY_AT.length;
+            svg.style.setProperty('--b-groove', `hsl(${hue + 8}, ${95 - glow * 35}%, ${84 - k * 14 + glow * (16 + k * 14)}%)`);
+            svg.style.setProperty('--b-groove-glow', glow ? `drop-shadow(0 0 ${1 + glow * 3}px rgba(186, 230, 253, ${0.5 + glow * 0.5}))` : 'none');
+            svg.style.setProperty('--b-limb', `hsl(${hue}, 70%, ${58 - k * 14}%)`);
+            body.style.filter = k > 0.3 ? `drop-shadow(0 0 ${Math.round((k - 0.3) * 18)}px hsla(${hue}, 100%, 55%, 0.85))` : 'none';
+            rays.forEach((r, i) => r.classList.toggle('on', v >= RAY_AT[i]));
+            grooves.forEach(g => g.classList.toggle('show', v >= +g.dataset.at));
+        };
+        const pose = (u) => { // u: 0 = tạ ở dưới, 1 = tạ ở trên
+            lift.style.transform = `translateY(${(28 * (1 - u)).toFixed(2)}px)`;
+            body.style.transform = `scale(${(1.04 - 0.06 * u).toFixed(3)}, ${(0.95 + 0.08 * u).toFixed(3)})`;
+        };
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(MAX); pose(1); return; }
+
+        let last = performance.now(), phase = 0, v = MIN, holdUntil = 0;
+        const tick = (now) => {
+            const dt = Math.min(0.1, (now - last) / 1000);
+            last = now;
+            if (v < MAX) {
+                v = Math.min(MAX, v + speedAt(v) * dt);
+                if (v >= MAX) holdUntil = now + HOLD_MS;
+            } else if (now >= holdUntil) {
+                v = MIN;
+            }
+            paint(v);
+            phase = (phase + dt / periodAt(v)) % 1;
+            pose((1 - Math.cos(phase * 2 * Math.PI)) / 2);
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         window.app = new AppController();
+        startPowerMeter();
     });
 
     // Cho phép kiểm thử
