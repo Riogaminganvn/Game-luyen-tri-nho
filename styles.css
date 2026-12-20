@@ -1726,7 +1726,8 @@ body {
 .brain-lifter .brain-body { transform-origin: 130px 175px; }
 .brain-lifter .b-fill { fill: var(--b-fill, #FF8FA3); stroke: var(--b-stroke, #E5677D); }
 .brain-lifter .b-line { stroke: var(--b-stroke, #E5677D); }
-.brain-lifter .b-groove { stroke: var(--b-groove, #FFC2CD); filter: var(--b-groove-glow, none); transition: stroke .5s ease, filter .5s ease; }
+.brain-lifter .b-groove { stroke: var(--b-groove, #FFC2CD); filter: var(--b-groove-glow, none); opacity: 0; transition: stroke .5s ease, filter .5s ease, opacity .6s ease; }
+.brain-lifter .b-groove.show { opacity: 1; }
 .brain-lifter .b-limb { stroke: var(--b-limb, #E25A6B); }
 .brain-lifter .b-fist { fill: var(--b-limb, #E25A6B); }
 .brain-lifter .rays polygon { fill: url(#ray-grad); filter: url(#ray-glow); }
@@ -1772,4 +1773,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .brain-lifter * { animation: none !important; }
     .brain-lifter .ray-group.on { opacity: 1; }
+    .brain-lifter .b-groove { opacity: 1; }
 }

@@ -1500,13 +1500,14 @@
         const lift = svg.querySelector('.lift');
         const body = svg.querySelector('.brain-body');
         const rays = [...svg.querySelectorAll('.ray-group')];
+        const grooves = [...svg.querySelectorAll('.b-groove')]; // nếp nhăn hiện dần theo mốc data-at
         const RAY_AT = [40, 60, 80, 90];          // mốc hiện thêm từng nhóm tia sáng
         const MIN = 10, MAX = 99, HOLD_MS = 2500;
         // Tốc độ tăng %/giây: đều đến 20%, tăng dần 20→60%, từ 60% trở đi tăng nhanh hơn
         const speedAt = (p) => p < 20 ? 4 : p < 60 ? 4 + (p - 20) * 0.2 : 12 + (p - 60) * 0.55;
         // Thời gian 1 lần nâng tạ (giây), cũng nhanh dần theo cùng mốc
         // Thời gian 1 lần nâng tạ (giây): nhanh dần đều ngay từ 10%
-        const periodAt = (p) => 1.8 - (p - MIN) * (1.8 - 0.45) / (MAX - MIN);
+        const periodAt = (p) => 1.0 - (p - MIN) * (1.0 - 0.3) / (MAX - MIN);
 
         const paint = (v) => {
             const k = (v - MIN) / (MAX - MIN);
@@ -1525,6 +1526,7 @@
             svg.style.setProperty('--b-limb', `hsl(${hue}, 70%, ${58 - k * 14}%)`);
             body.style.filter = k > 0.3 ? `drop-shadow(0 0 ${Math.round((k - 0.3) * 18)}px hsla(${hue}, 100%, 55%, 0.85))` : 'none';
             rays.forEach((r, i) => r.classList.toggle('on', v >= RAY_AT[i]));
+            grooves.forEach(g => g.classList.toggle('show', v >= +g.dataset.at));
         };
         const pose = (u) => { // u: 0 = tạ ở dưới, 1 = tạ ở trên
             lift.style.transform = `translateY(${(28 * (1 - u)).toFixed(2)}px)`;
