@@ -1721,12 +1721,28 @@ body {
 }
 
 /* Chuyển động */
-.brain-lifter .lift { animation: liftBar 1.6s ease-in-out infinite; }
-.brain-lifter .brain-body { transform-origin: 130px 175px; animation: brainSquash 1.6s ease-in-out infinite; }
+/* nâng tạ + co giãn do JS điều khiển (nhanh dần theo %) */
+.brain-lifter .lift { transform: translateY(28px); }
+.brain-lifter .brain-body { transform-origin: 130px 175px; }
+.brain-lifter .b-fill { fill: var(--b-fill, #FF8FA3); stroke: var(--b-stroke, #E5677D); }
+.brain-lifter .b-line { stroke: var(--b-stroke, #E5677D); }
+.brain-lifter .b-groove { stroke: var(--b-groove, #FFC2CD); }
+.brain-lifter .b-limb { stroke: var(--b-limb, #E25A6B); }
+.brain-lifter .b-fist { fill: var(--b-limb, #E25A6B); }
+.brain-lifter .zap {
+    fill: none; stroke: #FFFDE7; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+    opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .25s;
+}
+.brain-lifter .zap.on { animation: zapFlicker 0.9s steps(1) infinite; }
+.brain-lifter .zap-2.on { animation-delay: .3s; }
+.brain-lifter .zap-3.on { animation-delay: .15s; }
+.brain-lifter .zap-4.on { animation-delay: .45s; }
+@keyframes zapFlicker {
+    0% { opacity: 1; transform: scale(1); }
+    40% { opacity: .55; transform: scale(.92); }
+    60% { opacity: 1; transform: scale(1.08); }
+}
 .brain-lifter .eyes { transform-origin: 130px 134px; animation: blink 4s infinite; }
-.brain-lifter .bolt { transform-box: fill-box; transform-origin: center; animation: boltFlash 1.6s steps(1) infinite; }
-.brain-lifter .bolt-2 { animation-delay: 0.4s; }
-.brain-lifter .bolt-3 { animation-delay: 0.9s; }
 .brain-lifter .sweat { animation: sweatDrop 1.6s ease-in infinite; }
 .brain-lifter .sweat-2 { animation-delay: 0.5s; }
 .brain-lifter .sweat-3 { animation-delay: 0.9s; }
@@ -1747,12 +1763,6 @@ body {
     95% { transform: scaleY(0.1); }
 }
 
-@keyframes boltFlash {
-    0% { opacity: 1; transform: scale(1); }
-    30% { opacity: 0.2; transform: scale(0.85); }
-    55% { opacity: 1; transform: scale(1.1); }
-}
-
 @keyframes sweatDrop {
     0% { opacity: 0; transform: translateY(-4px); }
     20% { opacity: 1; }
@@ -1761,4 +1771,5 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .brain-lifter * { animation: none !important; }
+    .brain-lifter .zap.on { opacity: 1; }
 }

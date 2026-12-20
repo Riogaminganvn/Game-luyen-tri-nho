@@ -1495,28 +1495,54 @@
     function startPowerMeter() {
         const pctEl = document.getElementById('power-pct');
         const fillEl = document.getElementById('power-fill');
-        if (!pctEl || !fillEl) return;
-        const MIN = 10, MAX = 99, RISE_MS = 8000, HOLD_MS = 2500;
+        const svg = document.querySelector('.brain-lifter');
+        if (!pctEl || !fillEl || !svg) return;
+        const lift = svg.querySelector('.lift');
+        const body = svg.querySelector('.brain-body');
+        const zaps = [...svg.querySelectorAll('.zap')];
+        const ZAP_AT = [40, 60, 80, 90];          // mốc hiện 1, 2, 3, 4 tia sét
+        const MIN = 10, MAX = 99, RISE_MS = 7000, HOLD_MS = 2500;
+        const PERIOD_SLOW = 1.8, PERIOD_FAST = 0.55; // giây cho 1 lần nâng tạ
+
         const paint = (v) => {
-            const hue = Math.round(((v - MIN) / (MAX - MIN)) * 125); // 0 = đỏ, 125 = xanh lá
+            const k = (v - MIN) / (MAX - MIN);
+            const hue = Math.round(k * 92);            // 0 = đỏ → 92 = xanh lá chanh
             const color = `hsl(${hue}, 80%, 42%)`;
             pctEl.textContent = `${Math.round(v)}%`;
             pctEl.style.color = color;
             fillEl.style.width = `${v}%`;
             fillEl.style.background = color;
+            svg.style.setProperty('--b-fill', `hsl(${hue}, 85%, ${68 - k * 16}%)`);
+            svg.style.setProperty('--b-stroke', `hsl(${hue}, 75%, ${48 - k * 12}%)`);
+            svg.style.setProperty('--b-groove', `hsl(${hue + 8}, 95%, ${84 - k * 14}%)`);
+            svg.style.setProperty('--b-limb', `hsl(${hue}, 70%, ${58 - k * 14}%)`);
+            body.style.filter = k > 0.3 ? `drop-shadow(0 0 ${Math.round((k - 0.3) * 18)}px hsla(${hue}, 100%, 55%, 0.85))` : 'none';
+            zaps.forEach((z, i) => z.classList.toggle('on', v >= ZAP_AT[i]));
         };
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(MAX); return; }
-        let start = performance.now();
+        const pose = (u) => { // u: 0 = tạ ở dưới, 1 = tạ ở trên
+            lift.style.transform = `translateY(${(28 * (1 - u)).toFixed(2)}px)`;
+            body.style.transform = `scale(${(1.04 - 0.06 * u).toFixed(3)}, ${(0.95 + 0.08 * u).toFixed(3)})`;
+        };
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(MAX); pose(1); return; }
+
+        let start = performance.now(), last = start, phase = 0, v = MIN;
         const tick = (now) => {
             const t = now - start;
             if (t <= RISE_MS) {
                 const k = t / RISE_MS;
-                paint(MIN + (MAX - MIN) * (1 - Math.pow(1 - k, 2))); // nhanh lúc đầu, chậm dần
+                v = MIN + (MAX - MIN) * k * k;          // nhanh dần đều
             } else if (t <= RISE_MS + HOLD_MS) {
-                paint(MAX);
+                v = MAX;
             } else {
-                start = now;
+                start = now; v = MIN;
             }
+            paint(v);
+            // tốc độ nâng tạ tăng theo %
+            const period = PERIOD_SLOW - (PERIOD_SLOW - PERIOD_FAST) * ((v - MIN) / (MAX - MIN));
+            phase = (phase + (now - last) / 1000 / period) % 1;
+            last = now;
+            pose((1 - Math.cos(phase * 2 * Math.PI)) / 2);
             requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
