@@ -69,7 +69,7 @@
             heroBadge: '🧠 Xin chào!', heroTitle: 'Sẵn sàng chưa?',
             modeMath: 'Tính Nhanh', modeWord: 'Nhớ Từ', wordPill: '20 từ · 2 phút',
             start: 'BẮT ĐẦU', periodDay: 'Ngày', periodWeek: 'Tuần', periodMonth: 'Tháng',
-            chartMath: 'Tính nhanh', chartWord: 'Nhớ từ', unitSecPerQ: 'giây/câu', unitWords: 'từ đúng / 20',
+            chartMath: 'Tính nhanh', chartWord: 'Nhớ từ', unitSecPerQ: 'tổng số giây', unitWords: 'từ đúng / 20',
             noData: 'Chưa có kết quả',
             keypad: 'Bàn phím', choices: '4 đáp án', skip: 'Bỏ qua', submit: 'Gửi',
             wmMemorize: '👀 Nhớ 20 từ trong 2 phút', wmDone: 'Đã nhớ xong', wmRecall: '✍️ Gõ lại các từ (không cần đúng thứ tự)',
@@ -80,7 +80,7 @@
             clearHistory: 'Xóa kết quả', ready: 'Sẵn sàng?', go: 'Bắt đầu!', cancel: 'Quay lại', yes: 'Đồng ý', no: 'Không',
             navPlay: 'Chơi',
             qUnit: 'câu', tryAgain: '💪 Thử lại nhé!', skipLater: '⏭️ Làm lại câu này sau', skippedShort: 'câu bỏ qua', wrongTries: 'lần sai',
-            notEntered: '(trống)', typed: 'Gõ',
+            notEntered: '(trống)', typed: 'Gõ', extraTyped: 'Gõ chưa đúng',
             confirmExit: 'Dừng bài đang làm?', confirmReset: 'Về cài đặt mặc định?', confirmClear: 'Xóa toàn bộ kết quả?',
             toastSaved: '✅ Đã lưu', toastReset: '↺ Đã về mặc định', toastCleared: '🗑️ Đã xóa',
             opAdd: 'Cộng', opSub: 'Trừ', opMul: 'Nhân', opDiv: 'Chia',
@@ -91,7 +91,7 @@
             heroBadge: '🧠 Hello!', heroTitle: 'Ready to play?',
             modeMath: 'Quick Math', modeWord: 'Word Memory', wordPill: '20 words · 2 min',
             start: 'START', periodDay: 'Day', periodWeek: 'Week', periodMonth: 'Month',
-            chartMath: 'Quick math', chartWord: 'Word memory', unitSecPerQ: 'sec/question', unitWords: 'correct / 20',
+            chartMath: 'Quick math', chartWord: 'Word memory', unitSecPerQ: 'total seconds', unitWords: 'correct / 20',
             noData: 'No results yet',
             keypad: 'Keypad', choices: '4 choices', skip: 'Skip', submit: 'Submit',
             wmMemorize: '👀 Memorize 20 words in 2 minutes', wmDone: 'I\'m ready', wmRecall: '✍️ Type the words back (any order)',
@@ -102,7 +102,7 @@
             clearHistory: 'Clear results', ready: 'Ready?', go: 'Go!', cancel: 'Back', yes: 'Yes', no: 'No',
             navPlay: 'Play',
             qUnit: 'questions', tryAgain: '💪 Try again!', skipLater: '⏭️ This one comes back later', skippedShort: 'skipped', wrongTries: 'wrong tries',
-            notEntered: '(empty)', typed: 'Typed',
+            notEntered: '(empty)', typed: 'Typed', extraTyped: 'Not in the list',
             confirmExit: 'Stop this round?', confirmReset: 'Restore default settings?', confirmClear: 'Delete all results?',
             toastSaved: '✅ Saved', toastReset: '↺ Defaults restored', toastCleared: '🗑️ Cleared',
             opAdd: 'Add', opSub: 'Subtract', opMul: 'Multiply', opDiv: 'Divide',
@@ -654,7 +654,8 @@
         }
 
         /** Giá trị một phiên trên biểu đồ. */
-        static metric(s) { return s.type === 'math' ? s.secPerQ : s.correct; }
+        /** Tính nhanh: tổng số giây hoàn thành lượt. Nhớ từ: số từ đúng. */
+        static metric(s) { return s.type === 'math' ? s.timeSec : s.correct; }
 
         /** Trung bình theo ngày: { 'YYYY-MM-DD': { math: x|null, word: y|null } } */
         static dailyAverages(sessions) {
@@ -1382,18 +1383,24 @@
             document.getElementById('wm-res-correct-count').textContent = `${correct} / 20`;
             document.getElementById('wm-res-memo-time').textContent = fmtDuration(timeSec);
 
-            // Bảng đối chiếu: từ gốc nào đã nhớ được, ô nào gõ gì
+            // Bảng đối chiếu: mỗi từ gốc một dòng. Nhớ được: chỉ dấu tick. Chưa nhớ được: dấu X.
             const list = document.getElementById('wm-comparison-list');
             list.innerHTML = '';
             this.wordMemoryState.currentWords.forEach((word, idx) => {
-                const typed = entered[idx] || '';
+                const ok = matched.has(idx);
                 const row = document.createElement('div');
-                row.className = `wm-comp-row ${rowIsMatch[idx] ? 'is-correct' : 'is-missed'}`;
-                row.innerHTML = `
-                    <div class="wm-target-word">${matched.has(idx) ? '✅' : '⬜'} ${idx + 1}. ${escapeHtml(word)}</div>
-                    <div class="wm-entered-word">${rowIsMatch[idx] ? '✅' : '❌'} ${escapeHtml(typed || Lang.t('notEntered'))}</div>`;
+                row.className = `wm-comp-row ${ok ? 'is-correct' : 'is-missed'}`;
+                row.innerHTML = `<div class="wm-target-word">${ok ? '✅' : '❌'} ${idx + 1}. ${escapeHtml(word)}</div>`;
                 list.appendChild(row);
             });
+            // Các từ đã gõ nhưng không khớp (nếu có)
+            const extras = entered.filter((v, i) => v && !rowIsMatch[i]);
+            if (extras.length) {
+                const row = document.createElement('div');
+                row.className = 'wm-extra-row';
+                row.textContent = `${Lang.t('extraTyped')}: ${extras.join(', ')}`;
+                list.appendChild(row);
+            }
 
             if (correct >= 16 && window.confetti) {
                 window.confetti({ particleCount: 90, spread: 70 });
@@ -1431,31 +1438,48 @@
             empty?.classList.add('hidden');
 
             const font = { family: 'Nunito', size: 11, weight: '700' };
+            // Ghi số ngay trên mỗi chấm
+            const valueLabels = {
+                id: 'valueLabels',
+                afterDatasetsDraw(chart) {
+                    const ctx = chart.ctx;
+                    ctx.save();
+                    ctx.font = '800 12px Nunito, sans-serif';
+                    ctx.fillStyle = color;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    chart.getDatasetMeta(0).data.forEach((pt, i) => ctx.fillText(chart.data.datasets[0].data[i], pt.x, pt.y - 8));
+                    ctx.restore();
+                }
+            };
+            const maxVal = Math.max(...points.map(p => p.value));
             this.charts[type] = new Chart(canvas.getContext('2d'), {
-                type: points.length === 1 ? 'bar' : 'line',
+                type: 'line',
+                plugins: [valueLabels],
                 data: {
                     labels: points.map(p => p.label),
                     datasets: [{
                         data: points.map(p => p.value),
                         borderColor: color,
-                        backgroundColor: points.length === 1 ? color : fill,
-                        fill: true,
+                        backgroundColor: fill,
+                        fill: false,
                         tension: 0.3,
-                        pointRadius: 5,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
                         pointBackgroundColor: color,
-                        borderWidth: 3,
-                        maxBarThickness: 40
+                        borderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    layout: { padding: { top: 18, left: 8, right: 8 } },
                     plugins: { legend: { display: false }, tooltip: { titleFont: font, bodyFont: font } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: '#64748B', font } },
+                        x: { offset: true, grid: { display: false }, ticks: { color: '#64748B', font } },
                         y: {
                             beginAtZero: true,
-                            ...(yMax ? { max: yMax } : {}),
+                            ...(yMax ? { max: yMax } : { suggestedMax: Math.ceil(maxVal * 1.2) }),
                             grid: { color: 'rgba(148,163,184,0.15)' },
                             ticks: { color: '#94A3B8', font, precision: 0 }
                         }

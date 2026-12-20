@@ -1633,3 +1633,11 @@ body {
     opacity: 0.4;
     cursor: not-allowed;
 }
+
+.wm-comp-row { grid-template-columns: 1fr; }
+.wm-extra-row {
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
