@@ -66,7 +66,7 @@
     const I18N = {
         vi: {
             brand: 'Tính Nhanh!', langTitle: 'English', sound: 'Âm thanh', settings: 'Cài đặt', back: 'Quay lại',
-            heroBadge: '🧠 Xin chào!', heroTitle: 'Sẵn sàng chưa?',
+            heroBadge: '🧠 Xin chào!', heroTitle: 'Sẵn sàng chưa?', slogan1: 'Ai cũng có bộ óc thiên tài,', slogan2: 'Hãy luyện tập đủ nhiều để đánh thức nó',
             modeMath: 'Tính Nhanh', modeWord: 'Nhớ Từ', wordPill: '20 từ · 2 phút',
             start: 'BẮT ĐẦU', periodDay: 'Ngày', periodWeek: 'Tuần', periodMonth: 'Tháng',
             chartMath: 'Tính nhanh', chartWord: 'Nhớ từ', unitSecPerQ: 'tổng số giây', unitWords: 'từ đúng / 20',
@@ -88,7 +88,7 @@
         },
         en: {
             brand: 'Quick Math!', langTitle: 'Tiếng Việt', sound: 'Sound', settings: 'Settings', back: 'Back',
-            heroBadge: '🧠 Hello!', heroTitle: 'Ready to play?',
+            heroBadge: '🧠 Hello!', heroTitle: 'Ready to play?', slogan1: 'Everyone has a genius brain,', slogan2: 'Train enough to wake it up',
             modeMath: 'Quick Math', modeWord: 'Word Memory', wordPill: '20 words · 2 min',
             start: 'START', periodDay: 'Day', periodWeek: 'Week', periodMonth: 'Month',
             chartMath: 'Quick math', chartWord: 'Word memory', unitSecPerQ: 'total seconds', unitWords: 'correct / 20',
@@ -1489,8 +1489,42 @@
         }
     }
 
+    // ==========================================================================
+    // 11. NÃO NÂNG TẠ: % sức mạnh từ 10% (đỏ) lên 99% (xanh lá)
+    // ==========================================================================
+    function startPowerMeter() {
+        const pctEl = document.getElementById('power-pct');
+        const fillEl = document.getElementById('power-fill');
+        if (!pctEl || !fillEl) return;
+        const MIN = 10, MAX = 99, RISE_MS = 8000, HOLD_MS = 2500;
+        const paint = (v) => {
+            const hue = Math.round(((v - MIN) / (MAX - MIN)) * 125); // 0 = đỏ, 125 = xanh lá
+            const color = `hsl(${hue}, 80%, 42%)`;
+            pctEl.textContent = `${Math.round(v)}%`;
+            pctEl.style.color = color;
+            fillEl.style.width = `${v}%`;
+            fillEl.style.background = color;
+        };
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(MAX); return; }
+        let start = performance.now();
+        const tick = (now) => {
+            const t = now - start;
+            if (t <= RISE_MS) {
+                const k = t / RISE_MS;
+                paint(MIN + (MAX - MIN) * (1 - Math.pow(1 - k, 2))); // nhanh lúc đầu, chậm dần
+            } else if (t <= RISE_MS + HOLD_MS) {
+                paint(MAX);
+            } else {
+                start = now;
+            }
+            requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         window.app = new AppController();
+        startPowerMeter();
     });
 
     // Cho phép kiểm thử

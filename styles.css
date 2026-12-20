@@ -1641,3 +1641,124 @@ body {
     font-weight: 700;
     color: var(--text-muted);
 }
+
+/* --------------------------------------------------------------------------
+   HERO v3: NÃO NÂNG TẠ
+   -------------------------------------------------------------------------- */
+.brain-hero {
+    background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #E0F2FE 55%, #FCE7F3 100%);
+    border-radius: var(--radius-lg);
+    border: 2px solid #BAE6FD;
+    box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.15);
+    padding: 16px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.power-meter {
+    width: min(240px, 80%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.power-pct {
+    font-family: var(--font-heading);
+    font-weight: 900;
+    font-size: 2rem;
+    line-height: 1;
+    color: hsl(0, 80%, 42%);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 #FFFFFF;
+}
+
+.power-track {
+    width: 100%;
+    height: 12px;
+    border-radius: var(--radius-full);
+    background: rgba(148, 163, 184, 0.25);
+    overflow: hidden;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.15);
+}
+
+.power-fill {
+    height: 100%;
+    width: 10%;
+    border-radius: var(--radius-full);
+    background: hsl(0, 80%, 42%);
+}
+
+.brain-lifter {
+    width: min(300px, 92%);
+    height: auto;
+    overflow: visible;
+}
+
+.brain-slogan {
+    text-align: center;
+    font-family: var(--font-heading);
+    line-height: 1.3;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.brain-slogan strong {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #DB2777;
+}
+
+.brain-slogan span {
+    display: block;
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+/* Chuyển động */
+.brain-lifter .lift { animation: liftBar 1.6s ease-in-out infinite; }
+.brain-lifter .brain-body { transform-origin: 130px 175px; animation: brainSquash 1.6s ease-in-out infinite; }
+.brain-lifter .eyes { transform-origin: 130px 134px; animation: blink 4s infinite; }
+.brain-lifter .bolt { transform-box: fill-box; transform-origin: center; animation: boltFlash 1.6s steps(1) infinite; }
+.brain-lifter .bolt-2 { animation-delay: 0.4s; }
+.brain-lifter .bolt-3 { animation-delay: 0.9s; }
+.brain-lifter .sweat { animation: sweatDrop 1.6s ease-in infinite; }
+.brain-lifter .sweat-2 { animation-delay: 0.5s; }
+.brain-lifter .sweat-3 { animation-delay: 0.9s; }
+.brain-lifter .sweat-4 { animation-delay: 1.2s; }
+
+@keyframes liftBar {
+    0%, 100% { transform: translateY(28px); }
+    45%, 60% { transform: translateY(0); }
+}
+
+@keyframes brainSquash {
+    0%, 100% { transform: scale(1.04, 0.95); }
+    45%, 60% { transform: scale(0.98, 1.03); }
+}
+
+@keyframes blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    95% { transform: scaleY(0.1); }
+}
+
+@keyframes boltFlash {
+    0% { opacity: 1; transform: scale(1); }
+    30% { opacity: 0.2; transform: scale(0.85); }
+    55% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes sweatDrop {
+    0% { opacity: 0; transform: translateY(-4px); }
+    20% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(26px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .brain-lifter * { animation: none !important; }
+}
